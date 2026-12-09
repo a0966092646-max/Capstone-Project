@@ -1,0 +1,713 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>英鎊期貨 (6B) 市場行情與量化振幅儀表板</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Inter', 'Noto Sans TC', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+    }
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+    .tab-btn {
+      transition: all 0.15s ease;
+    }
+    .tab-btn.active {
+      background-color: #0f172a;
+      color: #ffffff;
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.12);
+    }
+    .tab-btn:not(.active):hover {
+      background-color: #e2e8f0;
+      color: #0f172a;
+    }
+  </style>
+</head>
+<body class="min-h-screen antialiased">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+    <!-- Header & Top Summary -->
+    <header class="bg-white border border-slate-200 rounded-2xl p-5 sm:p-6 shadow-sm">
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 pb-5 border-b border-slate-100">
+        <div>
+          <div class="flex flex-wrap items-center gap-2.5">
+            <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-indigo-50 text-indigo-700 border border-indigo-200">CME 6B / GBP·USD</span>
+            <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-emerald-50 text-emerald-700 border border-emerald-200">資料基準：2026-12-09</span>
+          </div>
+          <h1 class="mt-2 text-2xl sm:text-3xl font-bold tracking-tight text-slate-900">英鎊期貨 (6B) 市場與量化儀表板</h1>
+          <p class="mt-1 text-sm text-slate-500">結合 CME 英鎊期貨即時報價、近期匯率走勢、央行利率催化劑與「日K次日振幅」量化模型工作台</p>
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <a href="https://www.cmegroup.com/markets/fx/g10/british-pound/quotes" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-medium bg-slate-100 hover:bg-slate-200 text-slate-700 transition">
+            <span>CME 6B 報價</span>
+            <span aria-hidden="true">↗</span>
+          </a>
+          <a href="https://www.barchart.com/futures/quotes/B6Z26" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-medium bg-slate-100 hover:bg-slate-200 text-slate-700 transition">
+            <span>Barchart 技術面</span>
+            <span aria-hidden="true">↗</span>
+          </a>
+        </div>
+      </div>
+
+      <!-- Top KPI Cards -->
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 pt-5">
+        <div class="bg-slate-50 rounded-xl p-4 border border-slate-200/70">
+          <div class="text-xs font-medium text-slate-500">6BZ6 近月期貨 (2026/12)</div>
+          <div class="mt-1.5 flex items-baseline gap-2">
+            <span class="text-2xl font-bold text-slate-900 tabular-nums">1.2997</span>
+            <span class="text-xs font-semibold text-emerald-600 tabular-nums">+0.0003 (+0.02%)</span>
+          </div>
+          <div class="mt-1 text-xs text-slate-500 tabular-nums">日區間 1.2976 – 1.3021（45 點）</div>
+        </div>
+
+        <div class="bg-slate-50 rounded-xl p-4 border border-slate-200/70">
+          <div class="text-xs font-medium text-slate-500">GBP/USD 現貨匯率</div>
+          <div class="mt-1.5 flex items-baseline gap-2">
+            <span class="text-2xl font-bold text-slate-900 tabular-nums">1.3024</span>
+            <span class="text-xs font-semibold text-emerald-600 tabular-nums">+0.07% (vs 12/01)</span>
+          </div>
+          <div class="mt-1 text-xs text-slate-500 tabular-nums">52週區間 1.2919 – 1.3801</div>
+        </div>
+
+        <div class="bg-slate-50 rounded-xl p-4 border border-slate-200/70">
+          <div class="text-xs font-medium text-slate-500">6BZ6 合約規格與到期</div>
+          <div class="mt-1.5 flex items-baseline gap-2">
+            <span class="text-2xl font-bold text-slate-900 tabular-nums">12/14</span>
+            <span class="text-xs font-medium text-amber-700 bg-amber-100 px-2 py-0.5 rounded-full">5 天後到期</span>
+          </div>
+          <div class="mt-1 text-xs text-slate-500 tabular-nums">62,500 GBP｜1 點 = $6.25 USD</div>
+        </div>
+
+        <div class="bg-slate-50 rounded-xl p-4 border border-slate-200/70">
+          <div class="text-xs font-medium text-slate-500">近期核心央行事件</div>
+          <div class="mt-1.5 text-base font-bold text-slate-900">12/09 Fed · 12/17 BoE</div>
+          <div class="mt-1 text-xs text-slate-500">兩大央行皆高機率升息 25 bps</div>
+        </div>
+      </div>
+
+      <!-- Macro Summary Strip -->
+      <div class="mt-4 bg-indigo-50/70 border border-indigo-100 rounded-xl px-4 py-3 text-xs sm:text-sm text-indigo-950 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+        <div>
+          <span class="font-semibold">市場焦點摘要：</span>
+          6B 近一月回落 <span class="font-semibold text-rose-700 tabular-nums">-2.64%</span>（近三月 <span class="font-semibold text-rose-700 tabular-nums">-3.82%</span>），目前在 <span class="font-semibold tabular-nums">1.3000</span> 心理關卡附近盤整；短線聚焦今晚聯準會 (Fed) 決議、12/10 美國 CPI 與 12/17 英國央行 (BoE) 決議。
+        </div>
+        <span class="shrink-0 text-xs font-medium text-indigo-700">OI：218,744 口</span>
+      </div>
+    </header>
+
+    <!-- Navigation Tabs -->
+    <nav class="flex flex-wrap gap-2 bg-white p-1.5 rounded-xl border border-slate-200 shadow-sm w-full sm:w-fit" aria-label="儀表板檢視分頁">
+      <button type="button" id="tab-market" data-tab="market" class="tab-btn active px-4 py-2 rounded-lg text-sm font-medium">市場行情與技術面</button>
+      <button type="button" id="tab-quant" data-tab="quant" class="tab-btn px-4 py-2 rounded-lg text-sm font-medium text-slate-600">量化振幅預測工作台</button>
+      <button type="button" id="tab-news" data-tab="news" class="tab-btn px-4 py-2 rounded-lg text-sm font-medium text-slate-600">最新新聞與事件行事曆</button>
+    </nav>
+
+    <!-- TAB 1: Market & Technicals -->
+    <section id="panel-market" class="space-y-6">
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <!-- 9-Day Price Chart -->
+        <div class="lg:col-span-2 bg-white border border-slate-200 rounded-2xl p-5 shadow-sm">
+          <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-4">
+            <div>
+              <h2 class="text-lg font-bold text-slate-900">GBP/USD 近期走勢（12/01 – 12/09）</h2>
+              <p class="text-xs text-slate-500">9 個交易日收盤快照，觀察 1.3000 關卡支撐與反彈力道</p>
+            </div>
+            <label class="inline-flex items-center gap-2 text-xs font-medium text-slate-700 cursor-pointer select-none bg-slate-100 px-3 py-1.5 rounded-lg">
+              <input type="checkbox" id="toggle-levels" class="rounded border-slate-300 text-indigo-600 focus:ring-indigo-500" checked />
+              <span>顯示 R1 / S1 關鍵價位</span>
+            </label>
+          </div>
+          <div class="relative h-72">
+            <canvas id="gbpPriceChart"></canvas>
+          </div>
+        </div>
+
+        <!-- Technical Turning Points -->
+        <div class="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm flex flex-col justify-between">
+          <div>
+            <h2 class="text-lg font-bold text-slate-900">關鍵技術價位 (Barchart)</h2>
+            <p class="text-xs text-slate-500 mb-4">52 週費波那契回撤與日線支撐壓力</p>
+            <div class="space-y-2 text-sm">
+              <div class="flex justify-between py-1.5 border-b border-slate-100">
+                <span class="text-slate-500">52 週高點 (01/29/26)</span>
+                <span class="font-semibold text-slate-900 tabular-nums">1.3801</span>
+              </div>
+              <div class="flex justify-between py-1.5 border-b border-slate-100">
+                <span class="text-slate-500">Fibonacci 50.0%</span>
+                <span class="font-medium text-slate-700 tabular-nums">1.3360</span>
+              </div>
+              <div class="flex justify-between py-1.5 border-b border-slate-100">
+                <span class="text-slate-500">Fibonacci 38.2%</span>
+                <span class="font-medium text-slate-700 tabular-nums">1.3256</span>
+              </div>
+              <div class="flex justify-between py-1.5 border-b border-slate-100">
+                <span class="text-rose-600 font-medium">R2 第二壓力位</span>
+                <span class="font-semibold text-rose-600 tabular-nums">1.3068</span>
+              </div>
+              <div class="flex justify-between py-1.5 border-b border-slate-100">
+                <span class="text-rose-600 font-medium">R1 第一壓力位</span>
+                <span class="font-semibold text-rose-600 tabular-nums">1.3028</span>
+              </div>
+              <div class="flex justify-between py-1.5 bg-indigo-50 px-2 rounded-lg">
+                <span class="text-indigo-900 font-semibold">6BZ6 最新報價</span>
+                <span class="font-bold text-indigo-900 tabular-nums">1.2997</span>
+              </div>
+              <div class="flex justify-between py-1.5 border-b border-slate-100">
+                <span class="text-emerald-600 font-medium">S1 第一支撐位</span>
+                <span class="font-semibold text-emerald-600 tabular-nums">1.2933</span>
+              </div>
+              <div class="flex justify-between py-1.5">
+                <span class="text-emerald-700 font-medium">52 週低點 (12/04/26)</span>
+                <span class="font-semibold text-emerald-700 tabular-nums">1.2919</span>
+              </div>
+            </div>
+          </div>
+          <div class="mt-4 pt-3 border-t border-slate-100 text-xs text-slate-500">
+            保證金參考：原始 <span class="font-semibold text-slate-700">$1,870</span> / 維持 <span class="font-semibold text-slate-700">$1,700</span> USD
+          </div>
+        </div>
+      </div>
+
+      <!-- Futures Term Structure & Related Markets -->
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <div class="lg:col-span-2 bg-white border border-slate-200 rounded-2xl p-5 shadow-sm overflow-x-auto">
+          <div class="flex items-center justify-between mb-4">
+            <div>
+              <h2 class="text-lg font-bold text-slate-900">CME 英鎊期貨各月份合約報價</h2>
+              <p class="text-xs text-slate-500">6BZ6 將於 12/14 到期，主力部位正逐步轉倉至 3 月合約 6BH7</p>
+            </div>
+          </div>
+          <table class="w-full text-sm text-left border-collapse">
+            <thead>
+              <tr class="border-b border-slate-200 text-xs text-slate-500 uppercase">
+                <th class="py-2.5 pr-4 font-semibold">合約月份</th>
+                <th class="py-2.5 px-3 font-semibold">代碼</th>
+                <th class="py-2.5 px-3 font-semibold text-right">最新價</th>
+                <th class="py-2.5 px-3 font-semibold text-right">漲跌</th>
+                <th class="py-2.5 px-3 font-semibold text-right">前結算</th>
+                <th class="py-2.5 pl-3 font-semibold text-right">成交量</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-100 tabular-nums">
+              <tr class="bg-indigo-50/40">
+                <td class="py-3 pr-4 font-semibold text-slate-900">2026 年 12 月</td>
+                <td class="py-3 px-3 font-mono text-xs text-indigo-700 font-semibold">6BZ6</td>
+                <td class="py-3 px-3 text-right font-bold text-slate-900">1.2997</td>
+                <td class="py-3 px-3 text-right text-emerald-600 font-medium">+0.0003 (+0.02%)</td>
+                <td class="py-3 px-3 text-right text-slate-600">1.2994</td>
+                <td class="py-3 pl-3 text-right text-slate-700">27,714</td>
+              </tr>
+              <tr>
+                <td class="py-3 pr-4 font-medium text-slate-800">2027 年 01 月</td>
+                <td class="py-3 px-3 font-mono text-xs text-slate-600">6BF7</td>
+                <td class="py-3 px-3 text-right font-semibold text-slate-900">1.2986</td>
+                <td class="py-3 px-3 text-right text-rose-600">-0.0009 (-0.07%)</td>
+                <td class="py-3 px-3 text-right text-slate-600">1.2995</td>
+                <td class="py-3 pl-3 text-right text-slate-500">3</td>
+              </tr>
+              <tr>
+                <td class="py-3 pr-4 font-medium text-slate-800">2027 年 02 月</td>
+                <td class="py-3 px-3 font-mono text-xs text-slate-600">6BG7</td>
+                <td class="py-3 px-3 text-right font-semibold text-slate-900">1.2988</td>
+                <td class="py-3 px-3 text-right text-rose-600">-0.0008 (-0.06%)</td>
+                <td class="py-3 px-3 text-right text-slate-600">1.2996</td>
+                <td class="py-3 pl-3 text-right text-slate-500">3</td>
+              </tr>
+              <tr>
+                <td class="py-3 pr-4 font-semibold text-slate-900">2027 年 03 月</td>
+                <td class="py-3 px-3 font-mono text-xs text-indigo-700 font-semibold">6BH7</td>
+                <td class="py-3 px-3 text-right font-bold text-slate-900">1.2990</td>
+                <td class="py-3 px-3 text-right text-rose-600">-0.0006 (-0.05%)</td>
+                <td class="py-3 px-3 text-right text-slate-600">1.2996</td>
+                <td class="py-3 pl-3 text-right text-slate-700">19,778</td>
+              </tr>
+              <tr>
+                <td class="py-3 pr-4 font-medium text-slate-800">2027 年 09 月</td>
+                <td class="py-3 px-3 font-mono text-xs text-slate-600">6BU7</td>
+                <td class="py-3 px-3 text-right font-semibold text-slate-900">1.3009</td>
+                <td class="py-3 px-3 text-right text-emerald-600">+0.0013 (+0.10%)</td>
+                <td class="py-3 px-3 text-right text-slate-600">1.2996</td>
+                <td class="py-3 pl-3 text-right text-slate-500">1</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Related FX & Macro Cards -->
+        <div class="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm">
+          <h2 class="text-lg font-bold text-slate-900">關聯外匯與商品對照</h2>
+          <p class="text-xs text-slate-500 mb-4">美元指數與主要 G10 貨幣期貨同步表現</p>
+          <div class="space-y-3">
+            <div class="flex items-center justify-between p-3 rounded-xl bg-slate-50 border border-slate-100">
+              <div>
+                <div class="text-sm font-semibold text-slate-900">微型英鎊期貨 (MBZ26)</div>
+                <div class="text-xs text-slate-500">1/10 標準合約規格</div>
+              </div>
+              <div class="text-right tabular-nums">
+                <div class="text-sm font-bold text-slate-900">1.3000</div>
+                <div class="text-xs text-emerald-600">+0.0006</div>
+              </div>
+            </div>
+            <div class="flex items-center justify-between p-3 rounded-xl bg-slate-50 border border-slate-100">
+              <div>
+                <div class="text-sm font-semibold text-slate-900">美元指數 (DXY00)</div>
+                <div class="text-xs text-slate-500">英鎊最大反向驅動因子</div>
+              </div>
+              <div class="text-right tabular-nums">
+                <div class="text-sm font-bold text-slate-900">104.661</div>
+                <div class="text-xs text-rose-600">-0.23%</div>
+              </div>
+            </div>
+            <div class="flex items-center justify-between p-3 rounded-xl bg-slate-50 border border-slate-100">
+              <div>
+                <div class="text-sm font-semibold text-slate-900">歐元期貨 (E6Z26)</div>
+                <div class="text-xs text-slate-500">CME Euro FX</div>
+              </div>
+              <div class="text-right tabular-nums">
+                <div class="text-sm font-bold text-slate-900">1.08680</div>
+                <div class="text-xs text-emerald-600">+0.00335</div>
+              </div>
+            </div>
+            <div class="flex items-center justify-between p-3 rounded-xl bg-slate-50 border border-slate-100">
+              <div>
+                <div class="text-sm font-semibold text-slate-900">英鎊 ETF (FXB)</div>
+                <div class="text-xs text-slate-500">Invesco Sterling Trust</div>
+              </div>
+              <div class="text-right tabular-nums">
+                <div class="text-sm font-bold text-slate-900">124.80</div>
+                <div class="text-xs text-rose-600">3M -3.93%</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: Quant Volatility & Range Lab -->
+    <section id="panel-quant" class="hidden space-y-6">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <!-- Interactive Calculator -->
+        <div class="lg:col-span-7 bg-white border border-slate-200 rounded-2xl p-5 sm:p-6 shadow-sm space-y-5">
+          <div class="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-2">
+            <div>
+              <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">整合自你的 Google 雲端硬碟專題模型</span>
+              <h2 class="mt-2 text-lg font-bold text-slate-900">6B 次日振幅預測計算器（3 特徵線性迴歸）</h2>
+              <p class="text-xs text-slate-500 mt-1 font-mono bg-slate-50 px-2.5 py-1.5 rounded-lg border border-slate-200/70">
+                Y = 0.72669 × range_ma20 + 0.12575 × range_pts − 9.97862 × regime_post_2011 + 26.4155
+              </p>
+            </div>
+          </div>
+
+          <!-- Preset Scenario Buttons -->
+          <div>
+            <div class="text-xs font-semibold text-slate-500 mb-2">快速套用情境：</div>
+            <div class="flex flex-wrap gap-2">
+              <button type="button" class="preset-btn px-3 py-1.5 rounded-lg text-xs font-medium bg-indigo-50 text-indigo-700 border border-indigo-200 hover:bg-indigo-100" data-ma20="56" data-pts="45" data-regime="1">近期盤整 (56 / 45 點)</button>
+              <button type="button" class="preset-btn px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-100 text-slate-700 border border-slate-200 hover:bg-slate-200" data-ma20="116" data-pts="116" data-regime="1">歷史中位數 (116 / 116 點)</button>
+              <button type="button" class="preset-btn px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-100 text-slate-700 border border-slate-200 hover:bg-slate-200" data-ma20="120" data-pts="110" data-regime="1">專題簡報範例 (120 / 110 點)</button>
+              <button type="button" class="preset-btn px-3 py-1.5 rounded-lg text-xs font-medium bg-rose-50 text-rose-700 border border-rose-200 hover:bg-rose-100" data-ma20="158.7" data-pts="275" data-regime="1">2020/03/17 極端衝擊 (158.7 / 275)</button>
+            </div>
+          </div>
+
+          <!-- Inputs -->
+          <div class="space-y-4">
+            <div>
+              <div class="flex justify-between text-sm mb-1">
+                <label for="input-ma20" class="font-medium text-slate-700">近 20 日平均振幅 (<code class="text-xs bg-slate-100 px-1 rounded">range_ma20</code>，Spearman ρ = +0.584)</label>
+                <span class="font-bold text-indigo-700 tabular-nums"><span id="val-ma20">56.0</span> 點</span>
+              </div>
+              <input id="input-ma20" type="range" min="20" max="350" step="0.5" value="56" class="w-full accent-indigo-600" />
+            </div>
+
+            <div>
+              <div class="flex justify-between text-sm mb-1">
+                <label for="input-pts" class="font-medium text-slate-700">當日振幅 (<code class="text-xs bg-slate-100 px-1 rounded">range_pts</code>，Spearman ρ = +0.428)</label>
+                <span class="font-bold text-indigo-700 tabular-nums"><span id="val-pts">45</span> 點</span>
+              </div>
+              <input id="input-pts" type="range" min="10" max="400" step="1" value="45" class="w-full accent-indigo-600" />
+            </div>
+
+            <div class="flex items-center justify-between bg-slate-50 px-4 py-3 rounded-xl border border-slate-200/80">
+              <div>
+                <div class="text-sm font-medium text-slate-800">2011-10-24 後日期制度旗標 (<code class="text-xs bg-slate-200/70 px-1 rounded">regime_post_2011</code>)</div>
+                <div class="text-xs text-slate-500">現行交易日均為 1（係數 -9.97862 點）</div>
+              </div>
+              <button type="button" id="toggle-regime" class="px-3.5 py-1.5 rounded-lg text-xs font-bold bg-indigo-600 text-white transition">旗標 = 1</button>
+            </div>
+          </div>
+
+          <!-- Output Panel -->
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-2">
+            <div class="bg-slate-900 text-white rounded-xl p-4">
+              <div class="text-xs text-slate-300">預測次日振幅 (Y)</div>
+              <div class="mt-1 text-2xl font-bold tabular-nums"><span id="out-points">62.8</span> <span class="text-sm font-normal">點</span></div>
+              <div class="mt-1 text-xs text-slate-300" id="out-regime-note">對比歷史中位數 116 點</div>
+            </div>
+            <div class="bg-indigo-50 border border-indigo-200 rounded-xl p-4">
+              <div class="text-xs text-indigo-700 font-medium">單口契約波動空間</div>
+              <div class="mt-1 text-2xl font-bold text-indigo-950 tabular-nums">$<span id="out-usd">392.5</span></div>
+              <div class="mt-1 text-xs text-indigo-700">1 點 = $6.25 USD（62,500 GBP）</div>
+            </div>
+            <div class="bg-slate-50 border border-slate-200 rounded-xl p-4">
+              <div class="text-xs text-slate-500 font-medium">6BZ6 對稱波動參考帶</div>
+              <div class="mt-1 text-base font-bold text-slate-900 tabular-nums" id="out-band">1.2966 – 1.3028</div>
+              <div class="mt-1 text-xs text-slate-500">以 1.2997 ± (Y/2) 估算</div>
+            </div>
+          </div>
+          <p class="text-xs text-slate-500">註：本模型預測「次日高低波動空間」供停利／停損與部位風險校準參考，不含多空方向訊號；極端事件（如 2020/03/17 實際 678 點）仍可能顯著超出模型估計。</p>
+        </div>
+
+        <!-- Model Comparison Chart -->
+        <div class="lg:col-span-5 bg-white border border-slate-200 rounded-2xl p-5 sm:p-6 shadow-sm flex flex-col justify-between">
+          <div>
+            <h2 class="text-lg font-bold text-slate-900">樣本外測試模型誤差比較 (MAE)</h2>
+            <p class="text-xs text-slate-500 mb-4">2020–2023 年 952 筆保留測試資料（點數越低越準）</p>
+            <div class="relative h-72">
+              <canvas id="modelMaeChart"></canvas>
+            </div>
+          </div>
+          <div class="mt-4 pt-4 border-t border-slate-100 grid grid-cols-3 gap-2 text-center">
+            <div class="bg-slate-50 rounded-lg p-2.5">
+              <div class="text-xs text-slate-500">開發期 R²</div>
+              <div class="text-base font-bold text-slate-900 tabular-nums">0.399</div>
+            </div>
+            <div class="bg-slate-50 rounded-lg p-2.5">
+              <div class="text-xs text-slate-500">保留測試 R²</div>
+              <div class="text-base font-bold text-slate-900 tabular-nums">0.257</div>
+            </div>
+            <div class="bg-slate-50 rounded-lg p-2.5">
+              <div class="text-xs text-slate-500">最大 VIF</div>
+              <div class="text-base font-bold text-emerald-700 tabular-nums">2.14</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: News & Macro Calendar -->
+    <section id="panel-news" class="hidden space-y-6">
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <!-- News Feed -->
+        <div class="lg:col-span-2 bg-white border border-slate-200 rounded-2xl p-5 sm:p-6 shadow-sm space-y-4">
+          <div>
+            <h2 class="text-lg font-bold text-slate-900">最新英鎊與宏觀市場新聞</h2>
+            <p class="text-xs text-slate-500">精選 2026 年 12 月最新外匯與英國央行動態（點擊標題可開啟原文）</p>
+          </div>
+          <div class="divide-y divide-slate-100">
+            <article class="py-4 first:pt-0">
+              <div class="flex items-center gap-2 text-xs text-slate-500 mb-1">
+                <span class="font-semibold text-indigo-700">FXStreet</span>
+                <span>·</span>
+                <span>2026-12-09</span>
+              </div>
+              <h3 class="text-base font-semibold text-slate-900 hover:text-indigo-700">
+                <a href="https://www.fxstreet.hk/news/mei-lian-chu-li-lu-jue-yi-qian-mei-yuan-zou-qiang-ying-bang-mian-lin-xia-xing-ya-li-202612090056" target="_blank" rel="noopener noreferrer">聯準會利率決議前美元走強，英鎊/美元於 1.3010 附近面臨下行壓力 ↗</a>
+              </h3>
+              <p class="mt-1 text-sm text-slate-600">市場預計聯準會本週三升息 25 個基點機率約 95%，主席凱文·沃什的會後指引備受矚目；貨幣市場同時定價英國央行 12 月升息機率約 80%。</p>
+            </article>
+
+            <article class="py-4">
+              <div class="flex items-center gap-2 text-xs text-slate-500 mb-1">
+                <span class="font-semibold text-indigo-700">BigGo 財經 / 群益期貨</span>
+                <span>·</span>
+                <span>2026-12-07</span>
+              </div>
+              <h3 class="text-base font-semibold text-slate-900 hover:text-indigo-700">
+                <a href="https://finance.biggo.com.tw/news/50426d63-6a56-4660-864b-3efc1c802eeb" target="_blank" rel="noopener noreferrer">UBS 將英國央行升息預測提前至 12 月，維持峰值 4.25% 看法 ↗</a>
+              </h3>
+              <p class="mt-1 text-sm text-slate-600">瑞銀全球研究將 BoE 升息時點由 2027 年 2 月提前至 2026 年 12 月 17 日例會（+25 bps），並預測 2027 年第四季起轉向降息。</p>
+            </article>
+
+            <article class="py-4">
+              <div class="flex items-center gap-2 text-xs text-slate-500 mb-1">
+                <span class="font-semibold text-indigo-700">Barchart / EdgeClear</span>
+                <span>·</span>
+                <span>2026-12-04</span>
+              </div>
+              <h3 class="text-base font-semibold text-slate-900 hover:text-indigo-700">
+                <a href="https://www.barchart.com/futures/quotes/B6Z26/news" target="_blank" rel="noopener noreferrer">6B 跌破長線盤整區間後於 1.30 整數關卡獲買盤承接 ↗</a>
+              </h3>
+              <p class="mt-1 text-sm text-slate-600">英鎊期貨 11 月第三週跌破一年期盤整區間後觸及 1.2919 低點，隨即在 1.30 整數關卡附近出現支撐買盤。</p>
+            </article>
+
+            <article class="py-4 last:pb-0">
+              <div class="flex items-center gap-2 text-xs text-slate-500 mb-1">
+                <span class="font-semibold text-indigo-700">InstaForex 匯市分析</span>
+                <span>·</span>
+                <span>2026-12-03</span>
+              </div>
+              <h3 class="text-base font-semibold text-slate-900 hover:text-indigo-700">
+                <a href="https://www.instaforex.com/cn/forex_analysis/465574" target="_blank" rel="noopener noreferrer">GBP/USD 1.3000 關卡攻防與近五日 56 點低波動觀察 ↗</a>
+              </h3>
+              <p class="mt-1 text-sm text-slate-600">截至 12 月初，GBP/USD 過去 5 個交易日平均波動約 56 點，處於相對低波動盤整，市場靜待雙央行會議打破區間。</p>
+            </article>
+          </div>
+        </div>
+
+        <!-- Upcoming Event Calendar -->
+        <div class="bg-white border border-slate-200 rounded-2xl p-5 sm:p-6 shadow-sm space-y-4">
+          <div>
+            <h2 class="text-lg font-bold text-slate-900">重大事件與合約行事曆</h2>
+            <p class="text-xs text-slate-500">影響 6B 波動率與換倉操作的重要日期</p>
+          </div>
+          <ol class="relative border-l border-slate-200 ml-3 space-y-5">
+            <li class="pl-5">
+              <span class="absolute -left-1.5 mt-1.5 w-3 h-3 rounded-full bg-rose-600 ring-4 ring-white"></span>
+              <div class="text-xs font-bold text-rose-600">2026-12-09（今日）</div>
+              <div class="text-sm font-semibold text-slate-900">聯準會 (Fed) FOMC 利率決議</div>
+              <p class="text-xs text-slate-600 mt-0.5">市場預期升息 25 bps 機率約 95%，關注主席凱文·沃什前瞻指引。</p>
+            </li>
+            <li class="pl-5">
+              <span class="absolute -left-1.5 mt-1.5 w-3 h-3 rounded-full bg-amber-500 ring-4 ring-white"></span>
+              <div class="text-xs font-bold text-amber-700">2026-12-10（週四）</div>
+              <div class="text-sm font-semibold text-slate-900">美國 11 月 CPI 通膨數據</div>
+              <p class="text-xs text-slate-600 mt-0.5">牽動美元指數與 2027 年 1 月 Fed 再度升息預期（目前機率約 68%）。</p>
+            </li>
+            <li class="pl-5">
+              <span class="absolute -left-1.5 mt-1.5 w-3 h-3 rounded-full bg-indigo-600 ring-4 ring-white"></span>
+              <div class="text-xs font-bold text-indigo-700">2026-12-14（週一）</div>
+              <div class="text-sm font-semibold text-slate-900">6BZ6 合約到期與第一通知日</div>
+              <p class="text-xs text-slate-600 mt-0.5">12 月合約最後交易日（中部時間 09:16），未平倉部位需提前換倉至 6BH7。</p>
+            </li>
+            <li class="pl-5">
+              <span class="absolute -left-1.5 mt-1.5 w-3 h-3 rounded-full bg-emerald-600 ring-4 ring-white"></span>
+              <div class="text-xs font-bold text-emerald-700">2026-12-17（下週四）</div>
+              <div class="text-sm font-semibold text-slate-900">英國央行 (BoE) 利率決議</div>
+              <p class="text-xs text-slate-600 mt-0.5">市場定價升息 25 bps 機率約 80%，瑞銀已將升息預期提前至本次會議。</p>
+            </li>
+          </ol>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    (function () {
+      // --- Tab Switching ---
+      const tabButtons = document.querySelectorAll('.tab-btn');
+      const panels = {
+        market: document.getElementById('panel-market'),
+        quant: document.getElementById('panel-quant'),
+        news: document.getElementById('panel-news')
+      };
+
+      let maeChartInitialized = false;
+      let priceChart = null;
+
+      function switchTab(target) {
+        tabButtons.forEach((btn) => {
+          const isTarget = btn.dataset.tab === target;
+          btn.classList.toggle('active', isTarget);
+          btn.classList.toggle('text-slate-600', !isTarget);
+        });
+        Object.keys(panels).forEach((key) => {
+          panels[key].classList.toggle('hidden', key !== target);
+        });
+        if (target === 'quant' && !maeChartInitialized) {
+          initMaeChart();
+          maeChartInitialized = true;
+        }
+      }
+
+      tabButtons.forEach((btn) => {
+        btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+      });
+
+      // --- 9-Day GBP/USD Price Chart ---
+      const dates = ['12/01', '12/02', '12/03', '12/04', '12/05', '12/06', '12/07', '12/08', '12/09'];
+      const prices = [1.30145, 1.30165, 1.29646, 1.29890, 1.29900, 1.29840, 1.29974, 1.301495, 1.30240];
+      const r1Series = dates.map(() => 1.3028);
+      const s1Series = dates.map(() => 1.2933);
+
+      const priceCtx = document.getElementById('gbpPriceChart').getContext('2d');
+      priceChart = new Chart(priceCtx, {
+        type: 'line',
+        data: {
+          labels: dates,
+          datasets: [
+            {
+              label: 'GBP/USD 現貨',
+              data: prices,
+              borderColor: '#4f46e5',
+              backgroundColor: 'rgba(79, 70, 229, 0.10)',
+              borderWidth: 2.5,
+              pointRadius: 4,
+              pointBackgroundColor: '#4f46e5',
+              fill: true,
+              tension: 0.25
+            },
+            {
+              label: 'R1 壓力 (1.3028)',
+              data: r1Series,
+              borderColor: '#e11d48',
+              borderWidth: 1.5,
+              borderDash: [6, 4],
+              pointRadius: 0,
+              fill: false
+            },
+            {
+              label: 'S1 支撐 (1.2933)',
+              data: s1Series,
+              borderColor: '#059669',
+              borderWidth: 1.5,
+              borderDash: [6, 4],
+              pointRadius: 0,
+              fill: false
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          interaction: { mode: 'index', intersect: false },
+          plugins: {
+            legend: { position: 'top', labels: { usePointStyle: true, boxWidth: 8 } },
+            tooltip: {
+              callbacks: {
+                label: (ctx) => `${ctx.dataset.label}: ${Number(ctx.parsed.y).toFixed(4)}`
+              }
+            }
+          },
+          scales: {
+            y: {
+              suggestedMin: 1.2915,
+              suggestedMax: 1.3045,
+              ticks: {
+                callback: (val) => Number(val).toFixed(4)
+              },
+              grid: { color: 'rgba(148, 163, 184, 0.15)' }
+            },
+            x: {
+              grid: { display: false }
+            }
+          }
+        }
+      });
+
+      document.getElementById('toggle-levels').addEventListener('change', (e) => {
+        const show = e.target.checked;
+        priceChart.data.datasets[1].hidden = !show;
+        priceChart.data.datasets[2].hidden = !show;
+        priceChart.update();
+      });
+
+      // --- Quant Volatility Calculator ---
+      const inputMa20 = document.getElementById('input-ma20');
+      const inputPts = document.getElementById('input-pts');
+      const valMa20 = document.getElementById('val-ma20');
+      const valPts = document.getElementById('val-pts');
+      const toggleRegime = document.getElementById('toggle-regime');
+      const outPoints = document.getElementById('out-points');
+      const outUsd = document.getElementById('out-usd');
+      const outBand = document.getElementById('out-band');
+      const outRegimeNote = document.getElementById('out-regime-note');
+
+      let regime = 1;
+      const BASE_PRICE = 1.2997;
+
+      function updateQuantCalc() {
+        const ma20 = parseFloat(inputMa20.value) || 0;
+        const pts = parseFloat(inputPts.value) || 0;
+        valMa20.textContent = ma20.toFixed(1);
+        valPts.textContent = Math.round(pts).toString();
+
+        const pred = 0.72669 * ma20 + 0.12575 * pts - 9.97862 * regime + 26.4155;
+        const clampedPred = Math.max(0, pred);
+        const usd = clampedPred * 6.25;
+        const halfMove = (clampedPred / 2) * 0.0001;
+        const lowBand = (BASE_PRICE - halfMove).toFixed(4);
+        const highBand = (BASE_PRICE + halfMove).toFixed(4);
+
+        outPoints.textContent = clampedPred.toFixed(1);
+        outUsd.textContent = usd.toFixed(1);
+        outBand.textContent = `${lowBand} – ${highBand}`;
+
+        const diffMed = clampedPred - 116;
+        const diffLabel = diffMed >= 0 ? `高於歷史中位數 +${diffMed.toFixed(1)} 點` : `低於歷史中位數 ${diffMed.toFixed(1)} 點`;
+        outRegimeNote.textContent = diffLabel;
+      }
+
+      inputMa20.addEventListener('input', updateQuantCalc);
+      inputPts.addEventListener('input', updateQuantCalc);
+
+      toggleRegime.addEventListener('click', () => {
+        regime = regime === 1 ? 0 : 1;
+        toggleRegime.textContent = `旗標 = ${regime}`;
+        toggleRegime.className = regime === 1
+          ? 'px-3.5 py-1.5 rounded-lg text-xs font-bold bg-indigo-600 text-white transition'
+          : 'px-3.5 py-1.5 rounded-lg text-xs font-bold bg-slate-200 text-slate-700 transition';
+        updateQuantCalc();
+      });
+
+      document.querySelectorAll('.preset-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          inputMa20.value = btn.dataset.ma20;
+          inputPts.value = btn.dataset.pts;
+          regime = parseInt(btn.dataset.regime, 10);
+          toggleRegime.textContent = `旗標 = ${regime}`;
+          toggleRegime.className = 'px-3.5 py-1.5 rounded-lg text-xs font-bold bg-indigo-600 text-white transition';
+          updateQuantCalc();
+        });
+      });
+
+      updateQuantCalc();
+
+      // --- Model MAE Chart ---
+      function initMaeChart() {
+        const maeCtx = document.getElementById('modelMaeChart').getContext('2d');
+        new Chart(maeCtx, {
+          type: 'bar',
+          data: {
+            labels: ['梯度提升樹', 'Ridge 迴歸', '一般線性迴歸', '直方圖梯度提升', '隨機森林', '近20日均值基準'],
+            datasets: [{
+              label: '樣本外平均絕對誤差 (MAE, 點)',
+              data: [35.01, 35.25, 35.25, 35.29, 35.58, 36.49],
+              backgroundColor: [
+                '#4f46e5',
+                '#6366f1',
+                '#818cf8',
+                '#94a3b8',
+                '#cbd5e1',
+                '#f43f5e'
+              ],
+              borderRadius: 6
+            }]
+          },
+          options: {
+            indexAxis: 'y',
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+              legend: { display: false },
+              tooltip: {
+                callbacks: {
+                  label: (ctx) => `${ctx.parsed.x.toFixed(2)} 點`
+                }
+              }
+            },
+            scales: {
+              x: {
+                min: 33.5,
+                max: 37.0,
+                ticks: { callback: (v) => `${v} 點` },
+                grid: { color: 'rgba(148, 163, 184, 0.15)' }
+              },
+              y: {
+                grid: { display: false }
+              }
+            }
+          }
+        });
+      }
+    })();
+  </script>
+</body>
+</html>
